@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>产品溯源查询系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #0d47a1;
+            --secondary: #34a853;
+            --accent: #fbbc05;
+            --dark: #202124;
+            --light: #f8f9fa;
+            --gray: #5f6368;
+            --border: #dadce0;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 头部样式 */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            height: 50px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+        
+        .brand h1 {
+            font-size: 22px;
+            font-weight: 600;
+        }
+        
+        .brand p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            padding: 8px 15px;
+            border-radius: 6px;
+            transition: var(--transition);
+        }
+        
+        .nav-link:hover {
+            background: rgba(255,255,255,0.15);
+        }
+        
+        .login-btn {
+            background: white;
+            color: var(--primary);
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+        
+        /* 主横幅样式 */
+        .hero {
+            padding: 80px 0 40px;
+            position: relative;
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+            padding: 0 20px;
+        }
+        
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+            font-weight: 700;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--gray);
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .search-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+            margin-top: 30px;
+        }
+        
+        .search-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .input-group {
+            position: relative;
+        }
+        
+        .input-group i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            font-size: 18px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 16px 20px 16px 50px;
+            font-size: 16px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            transition: var(--transition);
+            outline: none;
+        }
+        
+        .form-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+        }
+        
+        .captcha-group {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .captcha-input {
+            flex: 1;
+        }
+        
+        .captcha-img {
+            height: 52px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .captcha-img:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .submit-btn {
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 10px rgba(26, 115, 232, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .submit-btn:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(26, 115, 232, 0.4);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        
+        .notices {
+            margin-top: 25px;
+            padding: 15px 20px;
+            background: #e3f2fd;
+            border-left: 4px solid var(--primary);
+            border-radius: 0 8px 8px 0;
+            font-size: 14px;
+            color: #0d47a1;
+        }
+        
+        /* 使用指南部分 */
+        .guide-section {
+            padding: 80px 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        .section-title h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+        
+        .section-title p {
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+        }
+        
+        .steps {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .step-card {
+            flex: 1;
+            min-width: 280px;
+            max-width: 350px;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .step-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.12);
+        }
+        
+        .step-number {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .step-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 32px;
+        }
+        
+        .step-card h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+        
+        .step-card p {
+            color: var(--gray);
+            line-height: 1.7;
+        }
+        
+        /* 页脚样式 */
+        footer {
+            background: var(--dark);
+            color: #aaa;
+            padding: 30px 0;
+            text-align: center;
+            margin-top: 60px;
+        }
+        
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .footer p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        .com-name {
+            color: #fff;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+        
+        /* 企业名称样式 */
+        .company-name {
+            color: var(--accent);
+            font-weight: 700;
+            display: inline-block;
+            margin-right: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .hero {
+                padding: 60px 0 30px;
+            }
+            
+            .hero h2 {
+                font-size: 1.8rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+            
+            .search-card {
+                padding: 25px;
+            }
+            
+            .captcha-group {
+                flex-direction: column;
+            }
+            
+            .guide-section {
+                padding: 60px 0;
+            }
+            
+            .section-title h2 {
+                font-size: 1.8rem;
+            }
+            
+            .company-name {
+                display: block;
+                margin: 0 0 5px 0;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .nav-links {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .step-card {
+                min-width: 100%;
+            }
+            
+            .hero h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <!--<img src="themes/<?php echo $cf['site_themes'];?>/images/logo.png" alt="溯源系统" class="logo">-->
+                    <div class="brand">
+                        <h1><span id="company-name-header" class="company-name"></span>产品溯源查询系统</h1>
+                        <p>全程追溯 · 安全透明</p>
+                    </div>
+                </div>
+                
+                <div class="nav-links">
+                    <a href="agent.php" class="nav-link">
+                        <i class="fas fa-search"></i> 代理授权查询
+                    </a>
+                    <a href="./manage/" class="login-btn">
+                        <i class="fas fa-sign-in-alt"></i> 管理员登录
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main>
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h2><span id="company-name-hero" class="company-name"></span>产品全程溯源查询</h2>
+                    <p>输入溯源码，追踪产品从生产到消费的每一个环节，保障产品质量与安全</p>
+                    
+                    <div class="search-card">
+                        <form action="ts/fwm_ts.php" method="POST" class="search-form">
+                            <div class="input-group">
+                                <i class="fas fa-barcode"></i>
+                                <input type="text" name="bianhao" id="bianhao" class="form-input" placeholder="请输入溯源码" required>
+                            </div>
+                            
+                            <!--<div id="captcha-container" class="captcha-group">-->
+                            <!--    <div class="input-group captcha-input">-->
+                            <!--        <i class="fas fa-shield-alt"></i>-->
+                            <!--        <input type="text" id="yzm" name="yzm" class="form-input" placeholder="验证码">-->
+                            <!--    </div>-->
+                            <!--    <img src="https://via.placeholder.com/120x50/cccccc/969696?text=验证码" alt="验证码" class="captcha-img" title="点击刷新" onclick="refreshCaptcha()">-->
+                            <!--</div>-->
+                            
+                            <button type="submit" class="submit-btn">
+                                <i class="fas fa-search"></i> 点击查询
+                            </button>
+                            
+                            <div class="notices">
+                                <i class="fas fa-info-circle"></i> 提示：请在产品包装上找到溯源码，输入完整号码进行查询
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 使用指南 -->
+        <section class="guide-section">
+            <div class="container">
+                <div class="section-title">
+                    <h2><span id="company-name-guide" class="company-name"></span>产品溯源使用指南</h2>
+                    <p>简单三步，轻松溯源，保障您的消费安全</p>
+                </div>
+                
+                <div class="steps">
+                    <div class="step-card">
+                        <div class="step-number">1</div>
+                        <div class="step-icon">
+                            <i class="fas fa-barcode"></i>
+                        </div>
+                        <h3>找到溯源码</h3>
+                        <p>在产品包装上找到溯源标签，标签上包含的溯源码和二维码</p>
+                    </div>
+                    
+                    <div class="step-card">
+                        <div class="step-number">2</div>
+                        <div class="step-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h3>输入/扫描代码</h3>
+                        <p>在查询框输入溯源码，或使用手机扫描二维码（推荐微信扫一扫）</p>
+                    </div>
+                    
+                    <div class="step-card">
+                        <div class="step-number">3</div>
+                        <div class="step-icon">
+                            <i class="fas fa-file-invoice"></i>
+                        </div>
+                        <h3>查看溯源信息</h3>
+                        <p>获取产品的生产、加工、质检、流通等全流程溯源信息</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <p>提供安全、透明的产品溯源服务</p>
+                <p class="com-name">版权所有：<span id="company-name-footer"></span>产品溯源科技有限公司</p>
+                <p>© 2023 产品溯源查询系统 | 让每一件产品都有迹可循</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // 从URL获取企业名称
+        function getCompanyName() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const company = urlParams.get('company');
+            
+            // 默认企业名称（如果URL中没有提供）
+            return company || '';
+        }
+
+        // 设置企业名称到页面各位置
+        function setCompanyName() {
+            const companyName = getCompanyName();
+            
+            // 设置到头部标题
+            document.getElementById('company-name-header').textContent = companyName;
+            
+            // 设置到主标题
+            document.getElementById('company-name-hero').textContent = companyName;
+            
+            // 设置到使用指南标题
+            document.getElementById('company-name-guide').textContent = companyName;
+            
+            // 设置到页脚
+            document.getElementById('company-name-footer').textContent = companyName;
+        }
+
+        // 页面加载完成后执行
+        $(document).ready(function() {
+            // 设置企业名称
+            setCompanyName();
+            
+            // 保留原有功能代码
+            var mobileAgent = ["iphone", "ipod", "ipad", "android", "mobile", "blackberry", "webos", "incognito", "webmate", "bada", "nokia", "lg", "ucweb", "skyfire"];
+            var browser = navigator.userAgent.toLowerCase(); 
+            var isMobile = false; 
+            for (var i=0; i<mobileAgent.length; i++){ 
+                if (browser.indexOf(mobileAgent[i])!=-1){ 
+                    isMobile = true; 
+                    location.href = "wap.php?company=" + encodeURIComponent(getCompanyName());
+                    break; 
+                } 
+            }
+            
+            // 代理登录功能
+            function agentlogin() {
+                $.layer({
+                    type: 2,
+                    title:'手机扫一扫登陆',
+                    skin: 'layui-layer-rim',
+                    shadeClose: true,
+                    shade: 0.3,
+                    area: ['240px', '240px'],
+                    content: 'qrcode_login.php'
+                }); 
+            }
+            
+            // 表单提交功能
+            $("#search").click(function() {
+                $("#trace_form").submit();
+            });
+            
+            // 验证码刷新功能
+            function refreshCaptcha() {
+                $(".captcha-img").attr("src", "data/code.php?d=" + Math.random());
+            }
+            
+            // 输入框交互效果
+            document.querySelectorAll('.form-input').forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.style.boxShadow = '0 0 0 3px rgba(26, 115, 232, 0.2)';
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.parentElement.style.boxShadow = 'none';
+                });
+            });
+            
+            // 表单提交效果
+            $('.search-form').on('submit', function(e) {
+                const code = $('#bianhao').val();
+                if(code.length === 0) {
+                    alert('请输入溯源码');
+                    return false;
+                }
+                
+                const submitBtn = $(this).find('.submit-btn');
+                submitBtn.html('<i class="fas fa-spinner fa-spin"></i> 查询中...');
+                submitBtn.prop('disabled', true);
+                
+                // 实际提交不需要setTimeout，这里仅用于演示效果
+                setTimeout(() => {
+                    submitBtn.html('<i class="fas fa-search"></i> 点击查询');
+                    submitBtn.prop('disabled', false);
+                }, 2000);
+                
+                return true;
+            });
+        });
+    </script>
+</body>
+</html>

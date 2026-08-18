@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>代理授权查询系统</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --accent: #e74c3c;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 顶部导航 */
+        .header {
+            background: linear-gradient(to right, var(--secondary), #1a2530);
+            color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            height: 50px;
+            width: auto;
+        }
+        
+        .brand-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .nav-link:hover {
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .nav-link i {
+            font-size: 1.1rem;
+        }
+        
+        .login-btn {
+            background: linear-gradient(to right, var(--primary), #2980b9);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        /* 横幅区域 */
+        .banner {
+            background: linear-gradient(rgba(44, 62, 80, 0.9), rgba(44, 62, 80, 0.9)), 
+                        url('https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+            background-size: cover;
+            background-position: center;
+            border-radius: var(--border-radius);
+            margin: 30px auto;
+            padding: 50px 30px;
+            text-align: center;
+            color: white;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .banner h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .banner p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 30px;
+            opacity: 0.9;
+        }
+        
+        /* 搜索区域 */
+        .search-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-top: -40px;
+            box-shadow: var(--box-shadow);
+            max-width: 800px;
+            margin: -40px auto 30px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .search-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .input-group label {
+            font-weight: 600;
+            color: var(--secondary);
+            font-size: 0.95rem;
+        }
+        
+        .input-field {
+            padding: 14px 20px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background-color: #f8f9fa;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            background-color: white;
+        }
+        
+        .captcha-container {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .captcha-img {
+            height: 45px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid #ddd;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(to right, var(--accent), #c0392b);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 16px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 10px;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(231, 76, 60, 0.4);
+        }
+        
+        /* 功能卡片 */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 50px auto;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            text-align: center;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        
+        .feature-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+        
+        .feature-card p {
+            color: #666;
+            line-height: 1.7;
+        }
+        
+        /* 公告区域 */
+        .notice-section {
+            background: linear-gradient(to right, #4a69bd, #6a89cc);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            color: white;
+            margin: 40px auto;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .notice-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .notice-header i {
+            font-size: 1.8rem;
+        }
+        
+        .notice-header h2 {
+            font-size: 1.5rem;
+        }
+        
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #666;
+            font-size: 0.95rem;
+        }
+        
+        .footer p {
+            margin-top: 10px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .banner {
+                padding: 40px 20px;
+            }
+            
+            .banner h1 {
+                font-size: 2rem;
+            }
+            
+            .search-section {
+                padding: 25px 20px;
+            }
+            
+            .captcha-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="header">
+        <div class="container nav-container">
+            <div class="logo-container">
+                <!--<img src="themes/default/images/logo.png" alt="Logo" class="logo">-->
+                <div class="brand-text">品牌防伪溯源系统</div>
+            </div>
+            
+            <div class="nav-links">
+                <a href="index.php" class="nav-link">
+                    <i class="fas fa-search"></i>防伪查询
+                </a>
+                <a href="reg.php" class="nav-link">
+                    <i class="fas fa-user-plus"></i>申请代理
+                </a>
+                <button class="login-btn" onclick="agentlogin()">
+                    <i class="fas fa-rocket"></i>代理商平台
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- 横幅区域 -->
+        <section class="banner">
+            <h1>代理授权查询系统</h1>
+            <p>快速验证代理商身份，确保您的产品来源正规可靠</p>
+        </section>
+        
+        <!-- 搜索区域 -->
+        <section class="search-section">
+            <form action="zs/zslist.php" method="GET" class="search-form">
+                <div class="input-group">
+                    <label for="keyword"><i class="fas fa-key"></i> 查询代理信息</label>
+                    <input type="text" name="keyword" id="keyword" class="input-field" 
+                           placeholder="请输入代理编号、微信号或手机号">
+                </div>
+                
+                <div class="input-group">
+                    <label for="yzm"><i class="fas fa-shield-alt"></i> 安全验证</label>
+                    <div class="captcha-container">
+                        <input type="text" id="yzm" name="yzm" class="input-field" 
+                               placeholder="请输入验证码" style="flex:1">
+                        <img src="data/code.php" alt="验证码" class="captcha-img" 
+                             title="点击刷新" onclick="this.src='data/code.php?d='+Math.random();">
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-search"></i> 立即查询
+                </button>
+            </form>
+        </section>
+        
+        <!-- 功能卡片 -->
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>防伪验证</h3>
+                <p>通过唯一防伪编码验证产品真伪，保护消费者权益，维护品牌形象</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-sitemap"></i>
+                </div>
+                <h3>代理管理</h3>
+                <p>完善的代理商管理体系，实时掌握各级代理信息，规范市场秩序</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>数据追踪</h3>
+                <p>完整记录产品流通路径，实现从生产到消费的全过程溯源管理</p>
+            </div>
+        </div>
+        
+        <!-- 公告区域 -->
+        <section class="notice-section">
+            <div class="notice-header">
+                <i class="fas fa-bullhorn"></i>
+                <h2>代理申请公告</h2>
+            </div>
+            <p>诚邀各级代理商加入我们的销售网络，享受优势产品资源、专业市场支持和丰厚利润回报。申请代理请点击顶部"申请成为代理"链接，填写相关信息，我们的区域经理将在24小时内与您联系。</p>
+        </section>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>版权所有：品牌防伪溯源技术有限公司</p>
+            <p>© 2023 防伪溯源查询系统 - 让每一件产品都有源可溯</p>
+        </footer>
+    </div>
+
+    <script>
+        function agentlogin() {
+    window.location.href = "/agent/login.php";
+    // 或者在新标签页打开：
+    //
+        }
+        
+        // 搜索表单提交
+        $(document).ready(function() {
+            $('.submit-btn').click(function(e) {
+                e.preventDefault();
+                var keyword = $('#keyword').val();
+                if (!keyword) {
+                    alert('请输入代理编号、微信号或手机号');
+                    return;
+                }
+                $('form').submit();
+            });
+        });
+    </script>
+</body>
+</html>

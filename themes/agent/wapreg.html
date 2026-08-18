@@ -1,0 +1,93 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="HandheldFriendly" content="true">  
+<title><?php echo $cf['site_name'];?></title>
+<meta name="keywords" content="<?php echo $cf['page_keywords'];?>" />
+<meta name="description" content="<?php echo $cf['page_desc'];?>" />
+<link rel="stylesheet" href="themes/<?php echo $cf['agent_themes'];?>/css/wap.css">
+<script src="themes/<?php echo $cf['agent_themes'];?>/layer/mobile/layer.js"></script>
+
+</head>
+<body>
+ <!--注册开始 -->
+<div class="wap"><img src="themes/<?php echo $cf['agent_themes'];?>/images/regbg.jpg">
+  <div>
+  <?php
+  $act = $_GET["act"];
+$yqm = trim($_GET["yqm"]);
+  $FileID=date("Ymd") . '' . rand(0,99);
+$regagentid=$cf['agent_ew'].$FileID;
+?>
+   <form name="form1" method="post" enctype="multipart/form-data" action="?act=regagent">
+  <!--注册表单开始，以下为隐藏表单字段 --> 
+  <input name="agentid" id="agentid"  class="btn " type="hidden"  value="<?php echo $regagentid ?>" />
+  <input  type="hidden" name="applytime" value="<?php echo date('Y-m-d h:s',time());?>">
+  <input type="hidden"name="url"  value="" class="input-text2" >
+  <input type="hidden" name="addtime" value="<?php echo date("Y-m-d")?>"  >
+  <input type="hidden" name="jietime" value="<?php echo date("Y-m-d",strtotime("+365 days"))?>"  >
+  <input type="hidden" id="about"  >
+  <input type="hidden" name="tel"   >							
+  <input type="hidden" name="dizhi"   >
+  <input type="hidden" name="beizhu" id="beizhu"  value="">
+  <input type="hidden" name="shzt"  value="2">
+  <input type="hidden" name="hmd"   value="no">
+  <input type="hidden" name="password"   value="123456" >
+  <!--以下为可填写表单字段 --> 
+  <input name="name"  type="text"  class="btn "  placeholder="您的姓名(必填）" >
+  <input name="phone" id="phone" type="text"  class="btn " onkeyup="value=value.replace(/[^1234567890-]+/g,'')" placeholder="您的手机号(必填）">
+   <input name="weixin"  type="text" class="btn "  placeholder="您的微信号(必填）">
+  <input  name="idcard"  id="idcard"  type="text" class="btn "  placeholder="您的身份证号(必填）">
+  <!--<input  name="qq" type="text" class="btn " id="qq"  placeholder="您的QQ号">-->
+   <!-- 判断是否是代理发起的邀请的注册，是则隐藏上级代理表单填写，改为自动获取 -->
+  <input  name="sjdls" <?php if($yqm=="") {?>type="text" <?php }else {?>type="hidden"<?php }?> class="btn " id="sjdls" value="<?php echo $yqm ?>"  style="width:190px;" placeholder="上级代理微信">
+  <select name="product" class="btn "style="width:80%;height:45px;" > 
+	<option value="全部产品">代理产品不限</option>
+		<?php 
+		$pro = mysql_query("SELECT * FROM tgs_pro order by id desc ");
+          while($row = mysql_fetch_array($pro))
+         {
+           $pro_name = $row['pro_name'];
+		    $pro_id = $row['id'];
+		?>
+							
+							<option value="<?php echo $pro_id; ?>"><?php echo $pro_name; ?></option><?php }?></select>
+			
+				  <input name="quyu" type="text"  class="btn "  placeholder="期待代理区域（必填）" >
+				  
+				  
+							
+							
+							 <select name="dengji" class="btn "  style="width:80%;height:45px;" id="dengji"  > 
+							
+							 <?php 
+							$pro = mysql_query("SELECT * FROM tgs_dljb order by id desc ");
+                            while($row = mysql_fetch_array($pro))
+                             {
+                                $dljb = $row['dljb'];
+								$jbid = $row['id'];
+							?>
+							
+		   <option value="<?php echo $jbid; ?>"><?php echo $dljb; ?></option><?php }?></select>
+		   
+   <?php  if($cf['yzm_status']==1){ ?>
+  
+	 <input id='yzm' name="yzm"   class="yzmbtn "  type="text" placeholder="验证码" /> 				
+	<div class="yzmimg"><img src="data/code.php" alt="验证码"  title="点击刷新"  style="width:100px;"  onclick="this.src='data/code.php?d='+Math.random();"></div>
+	
+ <?php } ?>	
+				
+  
+  <button type="submit" id="search" class="reg_btn" >确认提交</button>
+   
+   <div class="footer">梦创网络科技技术支持</div>
+  </form>
+  </div>
+</div>
+
+</body>
+
+</html>
